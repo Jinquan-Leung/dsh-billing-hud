@@ -1900,6 +1900,7 @@ window.__ModuleLoader__.load({
       })
       let disposed = false
       let reading = false
+      let lastAttemptAt = 0
       let timer = 0
 
       const now = () => Date.now()
@@ -1958,6 +1959,7 @@ window.__ModuleLoader__.load({
           return
         }
         reading = true
+        lastAttemptAt = now()
         try {
           const stateResult = await account.getState()
           if (disposed) return
@@ -2029,17 +2031,27 @@ window.__ModuleLoader__.load({
       function request(reason) {
         if (disposed || reading) return
         if (!settingsStore.getSnapshot().showBalance) return
-        const snapshot = store.getSnapshot()
-        if (reason === 'focus' && snapshot.lastReadAt > 0 && now() - snapshot.lastReadAt < FOCUS_THROTTLE_MS) {
+        // Throttle on the last attempt, not the last success: a failing
+        // account must not be hammered by every alt-tab.
+        if (reason === 'focus' && lastAttemptAt > 0 && now() - lastAttemptAt < FOCUS_THROTTLE_MS) {
           schedule(Math.max(250, intervalMs()))
           return
         }
         void read(reason)
       }
 
+      let lastShowBalance = settingsStore.getSnapshot().showBalance
+      let lastInterval = settingsStore.getSnapshot().balanceRefreshSeconds
       const unsubscribeSettings = settingsStore.subscribe(() => {
-        // Turning the row on, or shortening the interval, picks up at once.
-        if (!settingsStore.getSnapshot().showBalance) {
+        const settings = settingsStore.getSnapshot()
+        const relevant = settings.showBalance !== lastShowBalance
+          || settings.balanceRefreshSeconds !== lastInterval
+        lastShowBalance = settings.showBalance
+        lastInterval = settings.balanceRefreshSeconds
+        // Only the two switches this reader obeys are worth a request; changing
+        // the currency or the price table must not touch the account.
+        if (!relevant) return
+        if (!settings.showBalance) {
           clearTimeout(timer)
           store.update({ nextReadAt: 0 })
           return
