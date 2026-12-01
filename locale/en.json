@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Billing HUD",
-    "description": "One plugin, three things: shares DeepSeek's peak/off-peak price calendar, shows the session's estimated cost beside the composer token stats, and shows the account balance above the sidebar avatar. Every part can be turned off or tuned in Settings."
+    "description": "Shows what a session is costing and what the account has left. The composer shows this session's estimated cost beside the token stats (hover for the cache-hit, cache-miss, and output breakdown); the sidebar shows the signed-in account's balance with the current peak or off-peak band and a top-up link. Both readouts share one calendar: weekdays 09:00-12:00 and 14:00-18:00 Beijing time are peak, weekends and Chinese statutory holidays are off-peak, and off-peak prices are half. Configure, pin, or hide each part in Settings > Plugins > Billing HUD; settings stay in this browser. The cost is an estimate from the session token projection at the current model's rates, so the platform invoice is authoritative. No credential is read, stored, or sent anywhere: turning the balance row off stops every account request, and the only network call otherwise is the yearly public holiday file.",
+    "detail": "docs/DETAIL.md"
   }
 }

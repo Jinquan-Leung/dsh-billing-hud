@@ -1,0 +1,1 @@
+![Billing HUD: the shared peak and off-peak calendar above the composer cost pill and the sidebar balance row](preview.svg)

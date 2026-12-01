@@ -1,10 +1,10 @@
 /**
  * Host half of the billing-hud bundle.
  *
- * Everything lives in the Client half: the `priceBand` service owns the holiday
- * calendar, its yearly refresh, and the localStorage cache; the same client
- * module renders the composer cost readout, the sidebar balance row, and the
- * settings page that configures both. This half only has to exist so the row
- * activates and publishes its Client module.
+ * The plugin is browser-only: every surface lives in `client.js`, which owns the
+ * shared `priceBand` calendar service, the composer cost readout, the sidebar
+ * balance row, and the settings page that configures both. This file exists so
+ * the Loader row activates and publishes its Client module; it deliberately
+ * registers nothing, holds no configuration, and reads no credential.
  */
 export function apply() {}
