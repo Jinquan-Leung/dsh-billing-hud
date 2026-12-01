@@ -1293,6 +1293,7 @@ window.__ModuleLoader__.load({
       return h('select', {
         id: props.id,
         value: props.value,
+        'aria-describedby': props.hintId,
         onChange: (event) => props.onChange(event.target.value),
         style: Object.assign({}, styles.input, { paddingRight: '4px' }),
       }, props.options.map((option) => h('option', { key: option.value, value: option.value }, option.label)))
@@ -1793,6 +1794,7 @@ window.__ModuleLoader__.load({
         h(Field, { id: 'billing-hud-band', label: tr('settings.bandMode'), hint: tr('settings.bandMode.hint') },
           h(Select, {
             id: 'billing-hud-band',
+            hintId: 'billing-hud-band-hint',
             value: settings.bandMode,
             onChange: (value) => save({ bandMode: value }),
             options: [
@@ -1818,7 +1820,6 @@ window.__ModuleLoader__.load({
           id: 'billing-hud-interval',
           label: tr('settings.interval'),
           hint: tr('settings.interval.hint'),
-          error: undefined,
         },
           h(NumberInput, {
             id: 'billing-hud-interval',
@@ -1831,17 +1832,14 @@ window.__ModuleLoader__.load({
           }),
         ),
 
-        h(Field, {
-          id: 'billing-hud-pricing',
-          label: tr('settings.pricing'),
-          hint: tr('settings.pricing.hint'),
-          error: pricingErrorText,
-        },
+        h('div', { style: { ...styles.field, maxWidth: '640px' } },
+          h('label', { htmlFor: 'billing-hud-pricing', style: styles.text }, tr('settings.pricing')),
           h('textarea', {
             id: 'billing-hud-pricing',
             value: pricingText,
             spellCheck: false,
             rows: 10,
+            'aria-describedby': 'billing-hud-pricing-hint',
             'aria-invalid': pricingError === null ? undefined : 'true',
             onChange: (event) => {
               setPricingText(event.target.value)
@@ -1857,6 +1855,8 @@ window.__ModuleLoader__.load({
               resize: 'vertical',
             }),
           }),
+          h('div', { id: 'billing-hud-pricing-hint', style: styles.hint }, tr('settings.pricing.hint')),
+          pricingErrorText === undefined ? null : h('div', { style: styles.error, role: 'alert' }, pricingErrorText),
           h('div', { style: { display: 'flex', gap: '8px', marginTop: '8px' } },
             h(Button, { variant: 'primary', onClick: applyPricing }, tr('settings.pricing.apply')),
             h(Button, { onClick: resetPricing }, tr('settings.pricing.reset')),

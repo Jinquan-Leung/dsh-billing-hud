@@ -199,6 +199,9 @@ npm test          # 33 项离线测试（node --test）
 npm run check     # 语法自检 + 全部测试
 ```
 
+（本机 PowerShell 若禁止运行 `npm.ps1`，用 `npm.cmd run check` 或直接 `node --check client.js` +
+`node --test`。CI 在 GitHub Actions 上跑同一套检查，无需安装依赖。）
+
 测试通过 `test/harness.mjs` 在 Node 里按宿主契约评估 `client.js`（伪造
 `__ModuleLoader__`、`require`、`localStorage`），再用 `__internals` 覆盖纯逻辑；
 不依赖浏览器或网络。`__internals` 是非枚举的测试面，不是公开 API。
