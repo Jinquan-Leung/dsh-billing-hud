@@ -186,7 +186,7 @@ CHANGELOG.md        版本记录
 
 - 依赖槽位：`conversation.composer.dock`、`sidebar.footer.action`、`settings.plugins.tab`
 - 提供服务：`priceBand`（`resolveBand` / `isHoliday` / `getSnapshot` / `subscribe`）
-- 可选依赖：`ctx.remote.account`（缺失时只有余额行降级，其余照常）
+- 依赖服务：`remote.account`（账户命名空间，随远程层提供；余额行只读它）
 - 验证环境：DSH `0.2.2-rc.5`，Windows 11，Electron Web GUI
 - 插件停用后，其他消费方回落到各自的“星期几 + 时间窗口”近似判定，不会报错
 

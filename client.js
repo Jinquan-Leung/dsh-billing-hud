@@ -148,6 +148,15 @@ window.__ModuleLoader__.load({
       }
     }
 
+    function storageRemove(key) {
+      try {
+        if (typeof window === 'undefined' || window.localStorage === undefined) return
+        window.localStorage.removeItem(key)
+      } catch {
+        /* nothing to remove when storage is unavailable */
+      }
+    }
+
     /** `localStorage` JSON with the parse guarded; `null` means absent or unusable. */
     function storageReadJson(key) {
       const raw = storageRead(key)
@@ -1951,8 +1960,15 @@ window.__ModuleLoader__.load({
           schedule(due - now())
           return
         }
-        const remote = typeof ctx.get === 'function' ? ctx.get('remote') : undefined
-        const account = remote !== null && remote !== undefined ? remote.account : undefined
+        // `remote.account` is a namespace proxy: the dotted inject entry above is
+        // what authorizes both this property read and the calls made on it.
+        let account
+        try {
+          account = ctx.remote === undefined || ctx.remote === null ? undefined : ctx.remote.account
+        } catch (error) {
+          warn('account remote is not readable', error)
+          account = undefined
+        }
         if (account === undefined || account === null
           || typeof account.getState !== 'function' || typeof account.getBalance !== 'function') {
           applyFailure('account remote unavailable')
@@ -2276,9 +2292,11 @@ window.__ModuleLoader__.load({
     }
 
     const plugin = {
-      // `remote` is resolved lazily so the readouts still mount in a host
-      // without the account remote; only the balance row degrades.
-      inject: ['slots', 'locale'],
+      // The account namespace is a remote proxy: `remote.account` is injected
+      // explicitly because that dotted entry is what authorizes the calls. The
+      // cost readout itself needs none of this, but the row is worth the gate —
+      // every Web and Desktop build provides the account remote.
+      inject: ['slots', 'locale', 'remote', 'remote.account'],
 
       apply(ctx) {
         // Constructing the service registers it on this plugin's fiber; cordis
@@ -2366,6 +2384,10 @@ window.__ModuleLoader__.load({
         // Support surface: read-only, versioned, and cheap to inspect.
         ctx.effect(() => {
           if (typeof window === 'undefined') return () => {}
+          // Diagnostic keys written by the 1.2.0 verification build; removed
+          // once so an upgraded browser carries no debug breadcrumbs.
+          storageRemove('dsh.billing-hud.probe')
+          storageRemove('dsh.billing-hud.probe2')
           window.__DSH_BILLING_HUD__ = {
             version: VERSION,
             getSettings: () => settingsStore.getSnapshot(),

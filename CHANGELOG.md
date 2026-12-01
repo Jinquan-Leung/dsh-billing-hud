@@ -44,8 +44,9 @@ from 1.1.x migrate automatically.
   grouping follows the active UI language.
 - Number and currency fields commit on blur or Enter, so an intermediate value
   cannot rewrite the field while it is being edited.
-- Starting the plugin no longer requires the account remote; the balance row
-  degrades to nothing when that remote is absent.
+- The account reader goes through the injected `remote.account` namespace, which
+  is what authorizes the nested calls; the cost readout and the calendar remain
+  independent of it.
 
 ### Fixed
 
