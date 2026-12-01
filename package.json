@@ -1,8 +1,8 @@
 {
   "name": "dsh-billing-hud",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "type": "module",
-  "description": "Billing HUD for DeepSeek Harness: a shared peak/off-peak price calendar, the session cost beside the composer token stats, and the account balance above the sidebar avatar — each configurable from Settings.",
+  "description": "Billing HUD for DeepSeek Harness: one shared peak/off-peak price calendar, the session cost beside the composer token stats, and the account balance with a top-up action above the sidebar avatar — each configurable from Settings.",
   "license": "MIT",
   "keywords": [
     "dsh",
@@ -21,6 +21,10 @@
     "url": "https://github.com/Jinquan-Leung/dsh-billing-hud/issues"
   },
   "homepage": "https://github.com/Jinquan-Leung/dsh-billing-hud#readme",
+  "engines": {
+    "dsh": ">=0.2.2-rc.5",
+    "node": ">=20"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -33,10 +37,17 @@
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
+    "docs",
+    "test",
     "icon.svg",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check index.js && node --check client.js && node --test"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
